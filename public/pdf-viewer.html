@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PDF Viewer</title>
+  <style>
+    body { margin:0; background:#111; text-align:center; }
+    canvas { margin:10px auto; display:block; background:white; }
+    .toolbar {
+      position:fixed;
+      top:0;
+      left:0;
+      right:0;
+      background:#222;
+      color:white;
+      padding:10px;
+      z-index:10;
+    }
+  </style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="prevPage()">⬅️</button>
+  <span id="page-info">Page 1</span>
+  <button onclick="nextPage()">➡️</button>
+</div>
+
+<div id="pdf-container" style="margin-top:60px;"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const fileUrl = urlParams.get("file");
+  console.log("PDF URL:", fileUrl);
+
+  const pdfjsLib = window['pdfjsLib'];
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  let pdfDoc = null;
+  let currentPage = 1;
+
+  async function loadPDF() {
+    pdfDoc = await pdfjsLib.getDocument(fileUrl).promise;
+    renderPage(currentPage);
+  }
+
+  async function renderPage(num) {
+    const page = await pdfDoc.getPage(num);
+
+    const viewport = page.getViewport({ scale: 1.5 });
+
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+
+    canvas.height = viewport.height;
+    canvas.width = viewport.width;
+
+    await page.render({
+      canvasContext: context,
+      viewport: viewport
+    }).promise;
+
+    const container = document.getElementById("pdf-container");
+    container.innerHTML = "";
+    container.appendChild(canvas);
+
+    document.getElementById("page-info").textContent =
+      `Page ${num} of ${pdfDoc.numPages}`;
+  }
+
+  function nextPage() {
+    if (currentPage < pdfDoc.numPages) {
+      currentPage++;
+      renderPage(currentPage);
+    }
+  }
+
+  function prevPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      renderPage(currentPage);
+    }
+  }
+
+  loadPDF();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Node modules (always ignore)
+node_modules/
+
+# Runtime generated folders
+Cars/
+Investors/
+
+# OS / system files
+.DS_Store
+
+# Logs
+*.log
+
+# Environment files (if any later)
+.env
